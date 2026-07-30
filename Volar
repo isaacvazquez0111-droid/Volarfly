@@ -1,0 +1,50 @@
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		local tool = Instance.new("Tool")
+		tool.Name = "Fly"
+
+		local handle = Instance.new("Part")
+		handle.Name = "Handle"
+		handle.Size = Vector3.new(1,1,2)
+		handle.Parent = tool
+
+		local localScript = Instance.new("LocalScript")
+		localScript.Source = [[
+			local tool = script.Parent
+			local flying = false
+
+			tool.Activated:Connect(function()
+				local char = tool.Parent
+				local hrp = char:FindFirstChild("HumanoidRootPart")
+				local hum = char:FindFirstChild("Humanoid")
+				if not hrp or not hum then return end
+
+				flying = not flying
+
+				if flying then
+					hum.PlatformStand = true
+					local bv = Instance.new("BodyVelocity")
+					bv.Name = "FlyVelocity"
+					bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+					bv.Parent = hrp
+
+					while flying and bv.Parent do
+						bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 60
+						task.wait()
+					end
+				else
+					hum.PlatformStand = false
+					local bv = hrp:FindFirstChild("FlyVelocity")
+					if bv then
+						bv:Destroy()
+					end
+				end
+			end)
+		]]
+		localScript.Parent = tool
+
+		tool.Parent = player.Backpack
+	end)
+end)
